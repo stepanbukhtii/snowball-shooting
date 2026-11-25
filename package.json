@@ -1,0 +1,16 @@
+{
+  "name": "grenade-arena",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "bot": "npm run bot -w server --",
+    "selftest": "npm run selftest -w server",
+    "typecheck": "npm run typecheck -w shared -w server -w client"
+  }
+}

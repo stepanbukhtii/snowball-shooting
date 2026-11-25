@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grenade Arena</title>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="menu" class="screen">
+      <div class="menu-card">
+        <h1>Grenade Arena</h1>
+        <p class="subtitle">Снежная крепость · каждый сам за себя</p>
+        <label class="field">
+          <span>Ник</span>
+          <input id="nick" maxlength="16" placeholder="Ваш ник" autocomplete="off" />
+        </label>
+        <div class="field"><span>Персонаж</span></div>
+        <div id="characters" class="characters"></div>
+        <button id="play" class="play">Играть</button>
+        <p id="menu-error" class="error"></p>
+        <div class="controls">
+          <b>WASD</b> — движение · <b>Мышь</b> — камера · <b>Пробел</b> — прыжок<br />
+          <b>ЛКМ</b> — замах и бросок · <b>1</b> — снежок · <b>2</b> — граната · <b>Tab</b> — счёт
+        </div>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div id="crosshair"></div>
+      <div id="windup"><div id="windup-fill"></div></div>
+      <div id="killfeed"></div>
+      <div id="status"></div>
+      <div id="bottom">
+        <div id="hp"><div id="hp-fill"></div><span id="hp-text">100</span></div>
+        <div id="slots">
+          <div class="slot" data-slot="1"><span class="key">1</span><span class="name">Снежок</span><div class="cd"></div></div>
+          <div class="slot" data-slot="2"><span class="key">2</span><span class="name" id="grenade-name">Граната</span><div class="cd"></div></div>
+        </div>
+      </div>
+      <div id="death" class="hidden"><div class="death-title">Вы погибли</div><div id="death-text"></div></div>
+      <div id="scoreboard" class="hidden"><table><thead><tr><th>Игрок</th><th>Персонаж</th><th>Убийства</th><th>Смерти</th></tr></thead><tbody></tbody></table></div>
+      <div id="lock-hint" class="hidden">Кликните, чтобы играть</div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,148 @@
+// Все игровые параметры. Время — в секундах, расстояния — в метрах.
+
+export const SERVER_PORT = 2567;
+export const ROOM_NAME = "arena";
+export const TICK_RATE = 20; // серверные тики в секунду
+export const INPUT_DT = 1 / 60; // шаг симуляции движения (клиент шлёт ввод с этим шагом)
+export const MAX_CLIENTS = 16;
+export const MAX_NAME_LENGTH = 16;
+
+export const PLAYER = {
+  maxHp: 100,
+  radius: 0.35, // полуширина AABB
+  height: 1.8,
+  speed: 6.5,
+  jumpSpeed: 8,
+  gravity: 22,
+  respawnTime: 3,
+  eyeHeight: 1.6, // высота камеры (вид от первого лица)
+  throwHeight: 1.45, // высота точки броска над ногами (чуть ниже глаз — из руки)
+  throwForward: 0.35, // вынос точки броска вперёд
+  hitRadius: 0.45, // радиус капсулы для попаданий
+};
+
+export const THROW = {
+  windup: 0.3, // замах перед броском
+};
+
+export const SNOWBALL = {
+  name: "Снежок",
+  damage: 20,
+  cooldown: 1,
+  speed: 35,
+  radius: 0.12,
+  lifetime: 2,
+};
+
+// Физика полёта всех гранат персонажей
+export const GRENADE_PHYSICS = {
+  speed: 16,
+  upBoost: 3, // доп. вертикальная скорость для навесного броска
+  radius: 0.15,
+  restitution: 0.35,
+  friction: 0.8,
+  gravity: 22,
+};
+
+export const GRENADE_COOLDOWN = 10;
+
+export const KALYAN = {
+  name: "Кальян",
+  fuse: 2,
+  smokeRadius: 4,
+  smokeDuration: 5,
+  dps: 20,
+};
+
+export const PIVKO = {
+  name: "Пивко",
+  fuse: 2,
+  radius: 4,
+  damage: 20,
+  debuffDuration: 10,
+  debuffMultiplier: 2, // +100% входящего урона от бросившего
+};
+
+export const CABBAGE = {
+  name: "Квашеная капуста",
+  fuse: 2,
+  pieces: 12,
+  scatterRadius: 3.5,
+  value: 10, // хил хозяину / урон остальным
+  pickupRadius: 0.9,
+  lifetime: 20,
+};
+
+export const ROOSTER = {
+  name: "Петух",
+  fuse: 1, // через сколько после броска появляется петух
+  hp: 50,
+  damage: 10,
+  attackInterval: 1,
+  attackRange: 1.3,
+  speed: 5,
+  jumpSpeed: 7,
+  radius: 0.25,
+  height: 0.7,
+  hitRadius: 0.4,
+};
+
+export type GrenadeKind = "kalyan" | "pivko" | "cabbage" | "rooster";
+export type ProjectileKind = "snowball" | GrenadeKind;
+export type CharacterId = "artem" | "zhekos" | "igoryan" | "stepan";
+
+export interface CharacterDef {
+  id: CharacterId;
+  name: string;
+  grenade: GrenadeKind;
+  color: string;
+  description: string;
+}
+
+export const CHARACTERS: Record<CharacterId, CharacterDef> = {
+  artem: {
+    id: "artem",
+    name: "Артем",
+    grenade: "kalyan",
+    color: "#8e5cd9",
+    description: "Кальян: через 2 сек оставляет облако дыма на 5 сек, 20 урона/сек",
+  },
+  zhekos: {
+    id: "zhekos",
+    name: "Жекос",
+    grenade: "pivko",
+    color: "#e0a526",
+    description: "Пивко: 20 урона по области и +100% урона от Жекоса на 10 сек",
+  },
+  igoryan: {
+    id: "igoryan",
+    name: "Игорян",
+    grenade: "cabbage",
+    color: "#4caf50",
+    description: "Капуста: 12 кусочков — лечат Игоряна, ранят остальных на 10",
+  },
+  stepan: {
+    id: "stepan",
+    name: "Степан",
+    grenade: "rooster",
+    color: "#e53935",
+    description: "Петух: бежит к ближайшему врагу и клюёт (50 хп, 10 урона/сек)",
+  },
+};
+
+export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[];
+
+export const GRENADE_NAMES: Record<ProjectileKind, string> = {
+  snowball: SNOWBALL.name,
+  kalyan: KALYAN.name,
+  pivko: PIVKO.name,
+  cabbage: CABBAGE.name,
+  rooster: ROOSTER.name,
+};
+
+export const GRENADE_FUSE: Record<GrenadeKind, number> = {
+  kalyan: KALYAN.fuse,
+  pivko: PIVKO.fuse,
+  cabbage: CABBAGE.fuse,
+  rooster: ROOSTER.fuse,
+};
