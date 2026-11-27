@@ -4,7 +4,7 @@
 
 ## Стек
 - TypeScript (монорепо на npm workspaces: /client, /server, /shared)
-- Клиент: Three.js + Vite, UI меню на HTML/CSS; вид от первого лица (камера на высоте глаз `PLAYER.eyeHeight`, рука с предметом — client/src/game/ViewModel.ts)
+- Клиент: Three.js + Vite, UI меню на HTML/CSS; вид от первого лица (камера на высоте глаз `PLAYER.eyeHeight`, рука с предметом — client/src/game/ViewModel.ts, рисуется вторым проходом поверх мира; модели гранат — client/src/game/GrenadeModels.ts)
 - Сервер: Node.js + Colyseus 0.15 (`colyseus@0.15`, `@colyseus/schema@2`, `colyseus.js@0.15` — версии должны совпадать), одна постоянная комната `arena`. Пакет server — CommonJS (без `"type": "module"`): Colyseus 0.15 не отдаёт именованные экспорты в ESM
 - Физика:
   - Движение персонажей и петуха — свой детерминированный AABB-контроллер в /shared/movement.ts (общий для клиента и сервера, нужен для предсказания движения на клиенте)

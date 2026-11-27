@@ -105,28 +105,28 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     name: "Артем",
     grenade: "kalyan",
     color: "#8e5cd9",
-    description: "Кальян: через 2 сек оставляет облако дыма на 5 сек, 20 урона/сек",
+    description: `${KALYAN.name}: через ${KALYAN.fuse} сек оставляет облако дыма на ${KALYAN.smokeDuration} сек, ${KALYAN.dps} урона/сек`,
   },
   zhekos: {
     id: "zhekos",
     name: "Жекос",
     grenade: "pivko",
     color: "#e0a526",
-    description: "Пивко: 20 урона по области и +100% урона от Жекоса на 10 сек",
+    description: `${PIVKO.name}: ${PIVKO.damage} урона по области и +${Math.round((PIVKO.debuffMultiplier - 1) * 100)}% урона от Жекоса на ${PIVKO.debuffDuration} сек`,
   },
   igoryan: {
     id: "igoryan",
     name: "Игорян",
     grenade: "cabbage",
     color: "#4caf50",
-    description: "Капуста: 12 кусочков — лечат Игоряна, ранят остальных на 10",
+    description: `${CABBAGE.name}: ${CABBAGE.pieces} кусочков — лечат Игоряна, ранят остальных на ${CABBAGE.value}`,
   },
   stepan: {
     id: "stepan",
     name: "Степан",
     grenade: "rooster",
     color: "#e53935",
-    description: "Петух: бежит к ближайшему врагу и клюёт (50 хп, 10 урона/сек)",
+    description: `${ROOSTER.name}: бежит к ближайшему врагу и клюёт (${ROOSTER.hp} хп, ${ROOSTER.damage} урона/сек)`,
   },
 };
 

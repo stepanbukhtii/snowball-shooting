@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CHARACTERS, CharacterId, PLAYER, ROOSTER } from "@arena/shared";
+import { buildRoosterBody } from "./GrenadeModels";
 
 const photoCache = new Map<string, THREE.Texture | null>();
 
@@ -153,42 +154,8 @@ export class RoosterAvatar {
   private t = Math.random() * 10;
 
   constructor() {
-    const white = new THREE.MeshStandardMaterial({ color: "#f5f0e6", roughness: 0.8 });
-    const red = new THREE.MeshStandardMaterial({ color: "#d8261c" });
-    const orange = new THREE.MeshStandardMaterial({ color: "#f39c12" });
-    const black = new THREE.MeshStandardMaterial({ color: "#111" });
-    const tailMat = new THREE.MeshStandardMaterial({ color: "#2b5e3b" });
-    this.body = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 10), white);
-    torso.scale.set(1, 0.9, 1.3);
-    torso.position.y = 0.38;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), white);
-    head.position.set(0, 0.62, -0.22);
-    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.16), red);
-    comb.position.set(0, 0.78, -0.22);
-    const wattle = new THREE.Mesh(new THREE.SphereGeometry(0.04), red);
-    wattle.position.set(0, 0.52, -0.32);
-    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 6), orange);
-    beak.rotation.x = -Math.PI / 2;
-    beak.position.set(0, 0.6, -0.38);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02), black);
-    eye.position.set(0.09, 0.66, -0.3);
-    const eye2 = eye.clone();
-    eye2.position.x = -0.09;
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 8), tailMat);
-    tail.rotation.x = -0.9;
-    tail.position.set(0, 0.55, 0.3);
-    const legGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.2);
-    const legL = new THREE.Mesh(legGeo, orange);
-    legL.position.set(-0.08, 0.1, 0);
-    legL.name = "legL";
-    const legR = legL.clone();
-    legR.position.x = 0.08;
-    legR.name = "legR";
-    for (const m of [torso, head, comb, wattle, beak, eye, eye2, tail, legL, legR]) {
-      m.castShadow = true;
-      this.body.add(m);
-    }
+    this.body = buildRoosterBody();
+    this.body.traverse((o) => (o.castShadow = true));
     this.root.add(this.body);
     this.label = new Label("Петух", "#d8261c", 0.6);
     this.label.sprite.position.y = ROOSTER.height + 0.3;

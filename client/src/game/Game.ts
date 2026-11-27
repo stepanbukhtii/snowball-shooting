@@ -21,7 +21,7 @@ import { World } from "./World";
 import { Input } from "./Input";
 import { PlayerAvatar, RoosterAvatar } from "./Avatar";
 import { Effects } from "./Effects";
-import { ViewModel } from "./ViewModel";
+import { ViewModel, VIEWMODEL_LAYER } from "./ViewModel";
 import { Hud, HudPlayer } from "./Hud";
 
 const PLAYER_MOVE: MoveParams = {
@@ -115,6 +115,7 @@ export class Game {
 
   constructor(
     private readonly room: Room,
+    character: string,
     private readonly onExit: () => void,
   ) {
     const canvas = document.getElementById("game") as HTMLCanvasElement;
@@ -126,12 +127,17 @@ export class Game {
     this.effects = new Effects(this.world.scene);
     this.input = new Input(canvas);
 
-    const me = this.state.players.get(room.sessionId);
+    // Персонаж берётся из выбора в меню: при создании Game состояние комнаты
+    // ещё не пришло с сервера, и своего игрока в нём нет
     // Вид от первого лица: себя не рисуем, только руку, прикреплённую к камере
-    this.viewModel = new ViewModel(me?.character ?? "artem");
+    this.viewModel = new ViewModel(character);
     this.camera.add(this.viewModel.root);
+    // Свет должен освещать и руку, которая рисуется во втором проходе
+    this.world.scene.traverse((o) => {
+      if ((o as THREE.Light).isLight) o.layers.enable(VIEWMODEL_LAYER);
+    });
     this.world.scene.add(this.camera);
-    this.hud = new Hud(me?.character ?? "artem");
+    this.hud = new Hud(character);
 
     room.onStateChange(() => this.onPatch());
     room.onMessage(MSG.fx, (msg: FxMsg) => this.onFx(msg));
@@ -258,7 +264,25 @@ export class Game {
       (id) => this.state.players.get(id)?.name ?? "?",
     );
 
-    this.renderer.render(this.world.scene, this.camera);
+    this.render();
+  }
+
+  /** Сначала мир, затем поверх (с очищенной глубиной) рука от первого лица. */
+  private render(): void {
+    const scene = this.world.scene;
+    this.camera.layers.set(0);
+    this.renderer.render(scene, this.camera);
+
+    const bg = scene.background;
+    scene.background = null;
+    this.renderer.autoClear = false;
+    this.renderer.shadowMap.autoUpdate = false; // тени уже посчитаны в первом проходе
+    this.renderer.clearDepth();
+    this.camera.layers.set(VIEWMODEL_LAYER);
+    this.renderer.render(scene, this.camera);
+    this.renderer.shadowMap.autoUpdate = true;
+    this.renderer.autoClear = true;
+    scene.background = bg;
   }
 
   private simulateLocal(dt: number, me: PlayerSnap): void {

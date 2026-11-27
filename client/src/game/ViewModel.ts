@@ -8,6 +8,18 @@ const WINDUP = new THREE.Vector3(0.38, -0.12, -0.35);
 const THRUST = new THREE.Vector3(0.12, -0.18, -0.9);
 const LOWERED = new THREE.Vector3(0.32, -0.75, -0.5);
 
+/** Слой, в котором рисуется рука: отдельным проходом поверх мира (см. Game.render). */
+export const VIEWMODEL_LAYER = 1;
+
+// Масштаб и высота предмета над ладонью: гранаты крупнее снежка
+const HOLD: Record<ProjectileKind, { scale: number; y: number }> = {
+  snowball: { scale: 1, y: 0.04 },
+  kalyan: { scale: 0.6, y: 0.1 },
+  pivko: { scale: 0.9, y: 0.12 },
+  cabbage: { scale: 0.75, y: 0.1 },
+  rooster: { scale: 0.75, y: 0.1 },
+};
+
 /** Рука от первого лица с выбранным снежком/гранатой. Крепится к камере. */
 export class ViewModel {
   readonly root = new THREE.Group();
@@ -31,26 +43,21 @@ export class ViewModel {
     palm.position.set(0, -0.05, 0.02);
     this.hand.add(arm, palm);
 
-    this.items = {
-      1: makeProjectileMesh("snowball"),
-      2: makeProjectileMesh(def.grenade as ProjectileKind),
-    };
-    for (const item of Object.values(this.items)) {
-      item.position.set(0, 0.04, -0.02);
+    const kinds: Record<ThrowSlot, ProjectileKind> = { 1: "snowball", 2: def.grenade as ProjectileKind };
+    this.items = { 1: makeProjectileMesh(kinds[1]), 2: makeProjectileMesh(kinds[2]) };
+    for (const slot of [1, 2] as ThrowSlot[]) {
+      const item = this.items[slot];
+      const hold = HOLD[kinds[slot]];
+      item.position.set(0, hold.y, -0.02);
+      item.scale.setScalar(hold.scale);
+      if (slot === 2) item.rotation.y = -0.6; // граната чуть развёрнута к камере
       item.traverse((o) => (o.castShadow = false));
       this.hand.add(item);
     }
 
     this.root.add(this.hand);
-    // Рука рисуется поверх мира, чтобы не проваливаться в стены
-    this.root.traverse((o) => {
-      o.renderOrder = 100;
-      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
-      if (m) {
-        m.depthTest = false;
-        m.depthWrite = false;
-      }
-    });
+    // Рука рисуется отдельным проходом поверх мира, чтобы не проваливаться в стены
+    this.root.traverse((o) => o.layers.set(VIEWMODEL_LAYER));
   }
 
   triggerThrow(): void {
@@ -87,6 +94,6 @@ export class ViewModel {
       this.pos.z,
     );
     this.hand.rotation.x = windup > 0 ? Math.min(1, windup) * 0.5 : this.throwAnim * -0.6;
-    this.items[slot].rotation.y += dt * 0.5;
+    if (slot === 1) this.items[1].rotation.y += dt * 0.5;
   }
 }

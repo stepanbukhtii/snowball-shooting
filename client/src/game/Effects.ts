@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GrenadeKind, GRENADE_PHYSICS, KALYAN, ProjectileKind, Vec3 } from "@arena/shared";
+import { buildCabbage, buildKalyan, buildPivko, buildRoosterGrenade } from "./GrenadeModels";
 
 interface Particle {
   mesh: THREE.Mesh;
@@ -244,39 +245,18 @@ export function makeProjectileMesh(kind: ProjectileKind): THREE.Object3D {
     case "snowball":
       obj = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), std("#ffffff", { roughness: 1 }));
       break;
-    case "kalyan": {
-      const g = new THREE.Group();
-      const flask = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), std("#6f4fb3", { transparent: true, opacity: 0.85 }));
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3), std("#c0c0c0", { metalness: 0.8 }));
-      stem.position.y = 0.2;
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.04, 0.07), std("#8b4a2b"));
-      bowl.position.y = 0.36;
-      g.add(flask, stem, bowl);
-      obj = g;
+    case "kalyan":
+      obj = buildKalyan();
       break;
-    }
-    case "pivko": {
-      const g = new THREE.Group();
-      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.26, 10), std("#7a4a12", { transparent: true, opacity: 0.9 }));
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.12, 8), std("#7a4a12"));
-      neck.position.y = 0.19;
-      const label = new THREE.Mesh(new THREE.CylinderGeometry(0.081, 0.081, 0.1, 10), std("#f0d36a"));
-      g.add(bottle, neck, label);
-      obj = g;
+    case "pivko":
+      obj = buildPivko();
       break;
-    }
     case "cabbage":
-      obj = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), std("#8fcf5e", { flatShading: true }));
+      obj = buildCabbage();
       break;
-    case "rooster": {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), std("#f5f0e6"));
-      const comb = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.1), std("#d8261c"));
-      comb.position.y = 0.16;
-      g.add(body, comb);
-      obj = g;
+    case "rooster":
+      obj = buildRoosterGrenade();
       break;
-    }
   }
   obj.traverse((o) => (o.castShadow = true));
   return obj;

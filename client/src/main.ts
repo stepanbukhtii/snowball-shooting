@@ -55,7 +55,7 @@ async function play(): Promise<void> {
     const options: JoinOptions = { name, character: selected };
     const room = await client.joinOrCreate(ROOM_NAME, options);
     menuEl.classList.add("hidden");
-    const game = new Game(room, () => {
+    const game = new Game(room, selected, () => {
       menuEl.classList.remove("hidden");
       playBtn.disabled = false;
       errorEl.textContent = "Соединение с сервером потеряно";
