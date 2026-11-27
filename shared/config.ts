@@ -22,22 +22,22 @@ export const PLAYER = {
 };
 
 export const THROW = {
-  windup: 0.3, // замах перед броском
+  windup: 0.2, // замах перед броском
 };
 
 export const SNOWBALL = {
   name: "Снежок",
   damage: 20,
   cooldown: 1,
-  speed: 35,
+  speed: 40,
   radius: 0.12,
   lifetime: 2,
 };
 
 // Физика полёта всех гранат персонажей
 export const GRENADE_PHYSICS = {
-  speed: 16,
-  upBoost: 3, // доп. вертикальная скорость для навесного броска
+  speed: 25,
+  upBoost: 4, // доп. вертикальная скорость для навесного броска
   radius: 0.15,
   restitution: 0.35,
   friction: 0.8,
@@ -49,15 +49,15 @@ export const GRENADE_COOLDOWN = 10;
 export const KALYAN = {
   name: "Кальян",
   fuse: 2,
-  smokeRadius: 4,
-  smokeDuration: 5,
+  smokeRadius: 6,
+  smokeDuration: 6,
   dps: 20,
 };
 
 export const PIVKO = {
   name: "Пивко",
   fuse: 2,
-  radius: 4,
+  radius: 8,
   damage: 20,
   debuffDuration: 10,
   debuffMultiplier: 2, // +100% входящего урона от бросившего
