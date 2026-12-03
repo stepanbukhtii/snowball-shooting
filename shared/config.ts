@@ -48,7 +48,7 @@ export const GRENADE_COOLDOWN = 10;
 
 export const KALYAN = {
   name: "Кальян",
-  fuse: 2,
+  fuse: 1,
   smokeRadius: 6,
   smokeDuration: 6,
   dps: 20,
@@ -56,7 +56,7 @@ export const KALYAN = {
 
 export const PIVKO = {
   name: "Пивко",
-  fuse: 2,
+  fuse: 1,
   radius: 8,
   damage: 20,
   debuffDuration: 10,
@@ -65,7 +65,7 @@ export const PIVKO = {
 
 export const CABBAGE = {
   name: "Квашеная капуста",
-  fuse: 2,
+  fuse: 1,
   pieces: 12,
   scatterRadius: 3.5,
   value: 10, // хил хозяину / урон остальным

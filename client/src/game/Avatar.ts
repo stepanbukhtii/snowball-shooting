@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CHARACTERS, CharacterId, PLAYER, ROOSTER } from "@arena/shared";
 import { buildRoosterBody } from "./GrenadeModels";
+import { CharacterModel, loadCharacterModel } from "./CharacterModels";
 
 const photoCache = new Map<string, THREE.Texture | null>();
 
@@ -67,18 +68,35 @@ class Label {
   }
 }
 
+export interface PlayerAnimInput {
+  /** Горизонтальная скорость (сглаженная), м/с */
+  vx: number;
+  vz: number;
+  airborne: boolean;
+  hp: number;
+  marked: boolean;
+  alive: boolean;
+}
+
 export class PlayerAvatar {
   readonly root = new THREE.Group();
   private body: THREE.Group;
   private arm: THREE.Mesh;
   private label: Label;
   private walkPhase = 0;
-  windup = 0; // 0..1, поднятая рука
   private throwAnim = 0;
+  /** Модель из client/public/models; пока не загрузилась (или её нет) — фигурка из примитивов */
+  private model: CharacterModel | null = null;
 
   /** Модель другого игрока (себя от первого лица не видно). */
   constructor(name: string, characterId: string) {
     const def = CHARACTERS[characterId as CharacterId] ?? CHARACTERS.artem;
+    loadCharacterModel(def.id).then((prepared) => {
+      if (!prepared) return;
+      this.model = new CharacterModel(prepared);
+      this.root.remove(this.body);
+      this.root.add(this.model.object);
+    });
     const color = new THREE.Color(def.color);
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
     const skin = new THREE.MeshStandardMaterial({ color: "#f1c9a5", roughness: 0.8 });
@@ -129,11 +147,23 @@ export class PlayerAvatar {
 
   triggerThrow(): void {
     this.throwAnim = 1;
+    this.model?.triggerThrow();
   }
 
-  update(dt: number, speed: number, hp: number, marked: boolean, alive: boolean): void {
-    this.label.draw(hp, PLAYER.maxHp, marked);
-    this.root.visible = alive;
+  update(dt: number, s: PlayerAnimInput): void {
+    this.label.draw(s.hp, PLAYER.maxHp, s.marked);
+    const speed = Math.hypot(s.vx, s.vz);
+    if (this.model) {
+      // Мёртвый лежит (анимация смерти) до респауна, табличку прячем
+      this.root.visible = true;
+      this.label.sprite.visible = s.alive;
+      // Вперёд для аватара — -Z, повёрнутый на root.rotation.y
+      const yaw = this.root.rotation.y;
+      const forwardSpeed = -(s.vx * Math.sin(yaw) + s.vz * Math.cos(yaw));
+      this.model.update(dt, { speed, forwardSpeed, airborne: s.airborne, alive: s.alive });
+      return;
+    }
+    this.root.visible = s.alive;
     // Ходьба
     if (speed > 0.5) this.walkPhase += dt * speed * 2.2;
     else this.walkPhase *= 0.85;
@@ -142,7 +172,7 @@ export class PlayerAvatar {
     this.body.getObjectByName("legR")!.rotation.x = -swing;
     // Рука: замах назад-вверх, бросок вперёд
     this.throwAnim = Math.max(0, this.throwAnim - dt * 4);
-    const target = this.throwAnim > 0 ? 1.4 * this.throwAnim : -this.windup * 2.6;
+    const target = 1.4 * this.throwAnim;
     this.arm.rotation.x += (target - this.arm.rotation.x) * Math.min(1, dt * 20);
   }
 }

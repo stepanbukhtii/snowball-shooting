@@ -16,7 +16,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1a26; fon
 .char { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 10px; border: 2px solid transparent; background: #15283a; cursor: pointer; text-align: left; color: inherit; font: inherit; }
 .char:hover { background: #1b3349; }
 .char.selected { border-color: var(--c); background: #1d364d; }
-.char .avatar { flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--c) center/cover; border: 2px solid rgba(255,255,255,0.3); }
+.char .avatar { flex: 0 0 64px; height: 64px; border-radius: 50%; background: var(--c) center/cover; border: 2px solid rgba(255,255,255,0.3); }
 .char .title { font-weight: 700; font-size: 17px; }
 .char .desc { font-size: 13px; color: #a9bdd0; margin-top: 2px; }
 .play { width: 100%; font-size: 20px; font-weight: 700; padding: 14px; border: 0; border-radius: 10px; background: linear-gradient(#4da3ff, #2f7de0); color: white; cursor: pointer; }

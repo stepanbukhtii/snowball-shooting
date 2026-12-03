@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Room } from "colyseus.js";
 import {
+  CHARACTER_IDS,
   FxMsg,
   INPUT_DT,
   InputMsg,
@@ -20,6 +21,7 @@ import {
 import { World } from "./World";
 import { Input } from "./Input";
 import { PlayerAvatar, RoosterAvatar } from "./Avatar";
+import { preloadCharacterModels } from "./CharacterModels";
 import { Effects } from "./Effects";
 import { ViewModel, VIEWMODEL_LAYER } from "./ViewModel";
 import { Hud, HudPlayer } from "./Hud";
@@ -74,7 +76,8 @@ interface RemoteView {
   avatar: PlayerAvatar;
   pos: THREE.Vector3;
   yaw: number;
-  speed: number;
+  /** Горизонтальная скорость по сглаженной позиции, м/с */
+  vel: THREE.Vector2;
 }
 
 interface RoosterView {
@@ -103,7 +106,9 @@ export class Game {
   private accumulator = 0;
   private visualOffset = new THREE.Vector3();
   private viewModel: ViewModel;
-  private myPrevPos = new THREE.Vector3();
+  /** Горизонтальная скорость своего игрока по шагам симуляции (для покачивания руки), м/с */
+  private stepSpeed = 0;
+  private moveSpeed = 0;
   private initialized = false;
 
   private remotes = new Map<string, RemoteView>();
@@ -126,6 +131,7 @@ export class Game {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.effects = new Effects(this.world.scene);
     this.input = new Input(canvas);
+    preloadCharacterModels(CHARACTER_IDS);
 
     // Персонаж берётся из выбора в меню: при создании Game состояние комнаты
     // ещё не пришло с сервера, и своего игрока в нём нет
@@ -189,7 +195,6 @@ export class Game {
     if (!this.initialized) {
       this.initialized = true;
       this.input.yaw = me.yaw;
-      this.myPrevPos.copy(after);
       return;
     }
     // Респаун: разворачиваем камеру как на точке спавна
@@ -292,8 +297,13 @@ export class Game {
       this.accumulator -= INPUT_DT;
       const msg: InputMsg = { s: ++this.seq, f: move.f, r: move.r, j: move.jump, yaw: this.input.yaw };
       if (me.alive) {
+        const x = this.body.x;
+        const z = this.body.z;
         stepBody(this.body, { f: msg.f, r: msg.r, jump: msg.j, yaw: msg.yaw }, INPUT_DT, PLAYER_MOVE);
+        this.stepSpeed = Math.hypot(this.body.x - x, this.body.z - z) / INPUT_DT;
         this.pending.push(msg);
+      } else {
+        this.stepSpeed = 0;
       }
       this.outgoing.push(msg);
     }
@@ -354,14 +364,17 @@ export class Game {
     const msg: ThrowMsg = { slot: this.input.slot, dir: [dir.x, dir.y, dir.z] };
     this.room.send(MSG.throw, msg);
     this.viewModel.triggerThrow();
+    // Граната на перезарядке — сразу берём в руку снежок
+    if (this.input.slot === 2) this.input.slot = 1;
   }
 
   private updateViewModel(dt: number, me: PlayerSnap): void {
-    const pos = this.renderPos;
-    const speed = dt > 0 ? Math.hypot(pos.x - this.myPrevPos.x, pos.z - this.myPrevPos.z) / dt : 0;
-    this.myPrevPos.copy(pos);
+    // Скорость берём из шагов симуляции (60 Гц), а не из сдвига за кадр: кадров больше,
+    // чем шагов, и сдвиг за кадр скачет между нулём и двойной скоростью — рука тряслась.
+    // Сглаживаем, чтобы покачивание плавно затухало при остановке.
+    this.moveSpeed += (this.stepSpeed - this.moveSpeed) * (1 - Math.exp(-12 * dt));
     const windup = this.windupTime >= 0 ? this.windupTime / THROW.windup : 0;
-    this.viewModel.update(dt, this.input.slot, windup, this.cooldownReady(me), speed, me.alive);
+    this.viewModel.update(dt, this.input.slot, windup, this.cooldownReady(me), this.moveSpeed, me.alive);
   }
 
   private updateCamera(): void {
@@ -383,7 +396,7 @@ export class Game {
       if (id === this.room.sessionId) continue;
       let view = this.remotes.get(id);
       if (!view) {
-        view = { avatar: new PlayerAvatar(p.name, p.character), pos: new THREE.Vector3(p.x, p.y, p.z), yaw: p.yaw, speed: 0 };
+        view = { avatar: new PlayerAvatar(p.name, p.character), pos: new THREE.Vector3(p.x, p.y, p.z), yaw: p.yaw, vel: new THREE.Vector2() };
         this.remotes.set(id, view);
         this.world.scene.add(view.avatar.root);
       }
@@ -391,11 +404,18 @@ export class Game {
       if (target.distanceTo(view.pos) > 4) view.pos.copy(target);
       const prev = view.pos.clone();
       view.pos.lerp(target, k);
-      view.speed = dt > 0 ? Math.hypot(view.pos.x - prev.x, view.pos.z - prev.z) / dt : 0;
+      if (dt > 0) view.vel.set((view.pos.x - prev.x) / dt, (view.pos.z - prev.z) / dt);
       view.yaw = lerpAngle(view.yaw, p.yaw, k);
       view.avatar.root.position.copy(view.pos);
       view.avatar.root.rotation.y = view.yaw;
-      view.avatar.update(dt, view.speed, p.hp, p.markedBy !== "", p.alive);
+      view.avatar.update(dt, {
+        vx: view.vel.x,
+        vz: view.vel.y,
+        airborne: p.vy !== 0, // на земле сервер обнуляет vy
+        hp: p.hp,
+        marked: p.markedBy !== "",
+        alive: p.alive,
+      });
     }
   }
 

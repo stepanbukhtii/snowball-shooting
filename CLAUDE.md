@@ -10,7 +10,7 @@
   - Движение персонажей и петуха — свой детерминированный AABB-контроллер в /shared/movement.ts (общий для клиента и сервера, нужен для предсказания движения на клиенте)
   - Полёт и отскоки гранат — Rapier (rapier3d-compat) на сервере
   - Снежки — пошаговый raycast по боксам карты (/shared/geometry.ts)
-- Анимации: Mixamo (glTF) — этап 2, пока персонажи из примитивов
+- Модели персонажей: client/public/models/<id>.glb (скелет Mixamo + клипы idle, run, jump, throw, death), собираются из файлов Mixamo в /3d скриптом `3d/build_models.py` (Blender, запуск — в шапке скрипта). На клиенте — client/src/game/CharacterModels.ts: два слоя анимации (ноги / корпус с руками), чтобы бросок шёл на бегу. Если .glb не загрузился — аватар из примитивов (Avatar.ts)
 - Фото персонажей: client/public/characters/<id>.jpg (artem, zhekos, igoryan, stepan) — если файл есть, он подхватывается в меню и на голову модели
 
 ## Архитектура
