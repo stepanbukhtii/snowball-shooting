@@ -29,6 +29,15 @@ npm run bot 3
 
 Остановить любой процесс — `Ctrl+C` в его терминале.
 
+## Продакшн-режим (один порт)
+
+```sh
+npm run build   # собрать клиент в client/dist
+npm start       # сервер отдаёт и игру, и WebSocket: http://localhost:2567
+```
+
+Порт можно задать переменной `PORT`. Так игра работает на хостингах вроде Render (настройки — в `render.yaml`) и через туннели (`cloudflared tunnel --url http://localhost:2567`).
+
 ## Проверки
 
 ```sh

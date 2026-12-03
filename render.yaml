@@ -1,0 +1,10 @@
+# Render Blueprint: Dashboard → New → Blueprint → выбрать этот репозиторий
+services:
+  - type: web
+    name: grenade-arena
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /

@@ -85,7 +85,9 @@ async function play(): Promise<void> {
   playBtn.disabled = true;
   errorEl.textContent = "";
   try {
-    const client = new Client(`${location.protocol === "https:" ? "wss" : "ws"}://${location.hostname}:${SERVER_PORT}`);
+    // В разработке клиент отдаёт Vite (5173), а сервер на своём порту; в сборке клиент отдаёт сам игровой сервер
+    const host = import.meta.env.DEV ? `${location.hostname}:${SERVER_PORT}` : location.host;
+    const client = new Client(`${location.protocol === "https:" ? "wss" : "ws"}://${host}`);
     const options: JoinOptions = { name, character: selected };
     const room = await client.joinOrCreate(ROOM_NAME, options);
     menuEl.classList.add("hidden");
