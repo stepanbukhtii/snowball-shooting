@@ -117,11 +117,13 @@ export class Game {
   private lastPatchTime = performance.now();
 
   private windupTime = -1; // < 0 — нет замаха
+  private leaving = false;
 
   constructor(
     private readonly room: Room,
     character: string,
-    private readonly onExit: () => void,
+    /** Выход из игры: byUser — сам ушёл в меню (Esc), иначе потеряно соединение. */
+    private readonly onExit: (byUser: boolean) => void,
   ) {
     const canvas = document.getElementById("game") as HTMLCanvasElement;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -130,7 +132,7 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.effects = new Effects(this.world.scene);
-    this.input = new Input(canvas);
+    this.input = new Input(canvas, () => this.leave());
     preloadCharacterModels(CHARACTER_IDS);
 
     // Персонаж берётся из выбора в меню: при создании Game состояние комнаты
@@ -150,7 +152,7 @@ export class Game {
     room.onMessage(MSG.kill, (msg: KillMsg) => this.hud.kill(msg, room.sessionId));
     room.onLeave(() => {
       this.dispose();
-      this.onExit();
+      this.onExit(this.leaving);
     });
 
     window.addEventListener("resize", this.onResize);
@@ -463,6 +465,13 @@ export class Game {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   };
+
+  /** Выйти в главное меню: покидаем комнату, дальше — как в room.onLeave. */
+  leave(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.room.leave();
+  }
 
   dispose(): void {
     this.running = false;

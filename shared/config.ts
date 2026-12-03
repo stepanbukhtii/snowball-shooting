@@ -18,7 +18,7 @@ export const PLAYER = {
   eyeHeight: 1.6, // высота камеры (вид от первого лица)
   throwHeight: 1.45, // высота точки броска над ногами (чуть ниже глаз — из руки)
   throwForward: 0.35, // вынос точки броска вперёд
-  hitRadius: 0.45, // радиус капсулы для попаданий
+  hitRadius: 0.6, // радиус капсулы для попаданий (с запасом шире модели — легче попасть)
 };
 
 export const THROW = {
@@ -84,7 +84,7 @@ export const ROOSTER = {
   jumpSpeed: 7,
   radius: 0.25,
   height: 0.7,
-  hitRadius: 0.4,
+  hitRadius: 0.5, // радиус капсулы для попаданий
 };
 
 export type GrenadeKind = "kalyan" | "pivko" | "cabbage" | "rooster";

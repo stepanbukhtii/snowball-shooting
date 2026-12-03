@@ -12,10 +12,23 @@ export class Input {
   showScores = false;
   private keys = new Set<string>();
   private listeners: [EventTarget, string, EventListener][] = [];
+  /** Когда указатель последний раз отпустили: то же нажатие Esc не должно сразу выкинуть в меню. */
+  private unlockedAt = 0;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  /**
+   * onEscape — Esc при свободной мыши. Пока мышь захвачена, Esc забирает браузер
+   * (снимает захват), поэтому выход в меню — вторым нажатием.
+   */
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    onEscape: () => void,
+  ) {
     this.on(document, "keydown", (e) => {
       const ke = e as KeyboardEvent;
+      if (ke.code === "Escape") {
+        if (!this.locked && !ke.repeat && performance.now() - this.unlockedAt > 250) onEscape();
+        return;
+      }
       if (ke.code === "Tab") {
         ke.preventDefault();
         this.showScores = true;
@@ -53,7 +66,10 @@ export class Input {
       this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch));
     });
     this.on(document, "pointerlockchange", () => {
-      if (!this.locked) this.mouseDown = false;
+      if (!this.locked) {
+        this.mouseDown = false;
+        this.unlockedAt = performance.now();
+      }
     });
   }
 

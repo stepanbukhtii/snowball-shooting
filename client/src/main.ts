@@ -89,10 +89,10 @@ async function play(): Promise<void> {
     const options: JoinOptions = { name, character: selected };
     const room = await client.joinOrCreate(ROOM_NAME, options);
     menuEl.classList.add("hidden");
-    const game = new Game(room, selected, () => {
+    const game = new Game(room, selected, (byUser) => {
       menuEl.classList.remove("hidden");
       playBtn.disabled = false;
-      errorEl.textContent = "Соединение с сервером потеряно";
+      errorEl.textContent = byUser ? "" : "Соединение с сервером потеряно";
     });
     game.start();
   } catch (e) {
